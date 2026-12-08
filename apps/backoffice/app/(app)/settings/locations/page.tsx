@@ -41,8 +41,15 @@ export default async function LocationsPage({ searchParams }: { searchParams: Pr
             <Field label={t("Phone")} name="phone" defaultValue={editing?.phone ?? ""} maxLength={40} />
             <LogoInput key={editing?.id ?? "new"} initial={logo} />
             {editing ? (
-              <Toggle label={t("Open")} name="is_active" defaultChecked={editing.is_active}
-                description={t("Closed locations are hidden from the POS and the location picker. Their data is kept.")} />
+              <>
+                <Toggle label={t("Open")} name="is_active" defaultChecked={editing.is_active}
+                  description={t("Closed locations are hidden from the POS and the location picker. Their data is kept.")} />
+                <div className="rounded-lg border border-line p-3">
+                  <p className="text-sm font-medium">{t("Reset sales data")}</p>
+                  <p className="mt-0.5 text-sm text-ink-2">{t("Delete every sale, bill and shift here, for example test sales before going live.")}</p>
+                  <Link href={`${BASE}/reset?loc=${editing.id}`} className="mt-2 inline-block text-sm font-semibold text-danger hover:underline">{t("Reset sales data…")}</Link>
+                </div>
+              </>
             ) : (
               <p className="rounded-lg bg-surface-2 p-3 text-sm text-ink-2">
                 {t("The new location starts with default payment methods (Cash, QRIS, Card, Other) and sales types (Dine In, Take Away).")}{" "}

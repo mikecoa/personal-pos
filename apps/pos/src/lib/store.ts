@@ -1178,10 +1178,12 @@ export function syncNow(opts: { catalog?: boolean; auto?: boolean } = {}): Promi
         (rf) => supabase.rpc("submit_refund", { p_device: dev.id, p: rf as never }),
         (rf) => db.markRefundClean(rf.id));
 
-      // 2. open bills from all tablets at this location
-      const { data: open, error: openErr } = await supabase.rpc("pos_open_orders", { p_device: dev.id });
+      // 2. open bills from all tablets at this location, and whether the owner reset the sales data
+      const { data: synced, error: openErr } = await supabase.rpc("pos_sync", { p_device: dev.id });
       if (openErr) throw new Stop(classifySyncError(openErr), openErr);
-      const serverOpen = (open as unknown as OrderDoc[]) ?? [];
+      const { open_orders: open, sales_reset_at: resetAt } = (synced ?? {}) as unknown as { open_orders: OrderDoc[] | null; sales_reset_at: string | null };
+      applyReset(resetAt);
+      const serverOpen = open ?? [];
       const ids = new Set(serverOpen.map((o) => o.id));
       for (const so of serverOpen) {
         const local = db.getOrder(so.id);
@@ -1219,6 +1221,27 @@ export function syncNow(opts: { catalog?: boolean; auto?: boolean } = {}): Promi
     }
   })().finally(() => { running = null; });
   return running;
+}
+
+/**
+ * The owner reset this location's sales data in the backoffice: once per reset, drop this tablet's
+ * copies of older bills, refunds and shifts and restart the receipt numbers. An order being rung up
+ * (not saved yet) keeps its items and gets a new number.
+ */
+function applyReset(at: string | null | undefined) {
+  if (!at || !state.device) return;
+  const iso = new Date(at).toISOString();
+  if ((db.kvGet<string>("sales_reset_at") ?? "") >= iso) return;
+  db.applySalesReset(iso, state.device.receipt_prefix);
+  db.kvSet("sales_reset_at", iso);
+  const o = state.order;
+  let order = o;
+  if (o && o.version > 0 && !db.getOrder(o.id)) order = null;                     // a saved bill that was deleted
+  else if (o && o.version === 0 && o.opened_at < iso) {
+    order = { ...o, opened_at: now(), number: formatOrderNumber(state.device.receipt_prefix, db.nextCounter()) };
+  }
+  set({ shift: db.openShift(), order: order && reprice(order, state.catalog!), billChanged: order ? state.billChanged : false });
+  notify(t("Sales data was reset in the backoffice. Older sales and shifts were removed from this tablet."));
 }
 
 /** Sign in again after the session expired, keeping everything stored on the tablet. */

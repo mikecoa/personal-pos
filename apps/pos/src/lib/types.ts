@@ -26,6 +26,8 @@ export type Settings = {
   auto_shift_enabled: boolean; default_starting_cash: number;
   /** Actions that need a manager's PIN at this location even when the role allows them. */
   pin_required_actions?: string[];
+  /** When the owner last reset this location's sales data (tablets then forget older records). */
+  sales_reset_at?: string | null;
 };
 
 export type Catalog = {

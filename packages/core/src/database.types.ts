@@ -347,14 +347,14 @@ isOneToOne: false
                   ]
                 },"location_settings": {
                   Row: {
-                    "account_id": string,"auto_shift_enabled": boolean,"default_starting_cash": number,"gratuity_enabled": boolean,"gratuity_name": string,"gratuity_rate_bp": number,"location_id": string,"pin_required_actions": (string)[],"prices_include_tax": boolean,"rounding_enabled": boolean,"rounding_mode": string,"rounding_unit": number,"save_bill_enabled": boolean,"split_payment_enabled": boolean,"stock_limit_enabled": boolean,"tax_after_discount": boolean,"tax_enabled": boolean,"tax_name": string,"tax_rate_bp": number,"track_server": boolean,"updated_at": string
+                    "account_id": string,"auto_shift_enabled": boolean,"default_starting_cash": number,"gratuity_enabled": boolean,"gratuity_name": string,"gratuity_rate_bp": number,"location_id": string,"pin_required_actions": (string)[],"prices_include_tax": boolean,"rounding_enabled": boolean,"rounding_mode": string,"rounding_unit": number,"sales_reset_at": string | null,"save_bill_enabled": boolean,"split_payment_enabled": boolean,"stock_limit_enabled": boolean,"tax_after_discount": boolean,"tax_enabled": boolean,"tax_name": string,"tax_rate_bp": number,"track_server": boolean,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "account_id": string,"auto_shift_enabled"?: boolean,"default_starting_cash"?: number,"gratuity_enabled"?: boolean,"gratuity_name"?: string,"gratuity_rate_bp"?: number,"location_id": string,"pin_required_actions"?: (string)[],"prices_include_tax"?: boolean,"rounding_enabled"?: boolean,"rounding_mode"?: string,"rounding_unit"?: number,"save_bill_enabled"?: boolean,"split_payment_enabled"?: boolean,"stock_limit_enabled"?: boolean,"tax_after_discount"?: boolean,"tax_enabled"?: boolean,"tax_name"?: string,"tax_rate_bp"?: number,"track_server"?: boolean,"updated_at"?: string
+                    "account_id": string,"auto_shift_enabled"?: boolean,"default_starting_cash"?: number,"gratuity_enabled"?: boolean,"gratuity_name"?: string,"gratuity_rate_bp"?: number,"location_id": string,"pin_required_actions"?: (string)[],"prices_include_tax"?: boolean,"rounding_enabled"?: boolean,"rounding_mode"?: string,"rounding_unit"?: number,"sales_reset_at"?: string | null,"save_bill_enabled"?: boolean,"split_payment_enabled"?: boolean,"stock_limit_enabled"?: boolean,"tax_after_discount"?: boolean,"tax_enabled"?: boolean,"tax_name"?: string,"tax_rate_bp"?: number,"track_server"?: boolean,"updated_at"?: string
                   }
                   Update: {
-                    "account_id"?: string,"auto_shift_enabled"?: boolean,"default_starting_cash"?: number,"gratuity_enabled"?: boolean,"gratuity_name"?: string,"gratuity_rate_bp"?: number,"location_id"?: string,"pin_required_actions"?: (string)[],"prices_include_tax"?: boolean,"rounding_enabled"?: boolean,"rounding_mode"?: string,"rounding_unit"?: number,"save_bill_enabled"?: boolean,"split_payment_enabled"?: boolean,"stock_limit_enabled"?: boolean,"tax_after_discount"?: boolean,"tax_enabled"?: boolean,"tax_name"?: string,"tax_rate_bp"?: number,"track_server"?: boolean,"updated_at"?: string
+                    "account_id"?: string,"auto_shift_enabled"?: boolean,"default_starting_cash"?: number,"gratuity_enabled"?: boolean,"gratuity_name"?: string,"gratuity_rate_bp"?: number,"location_id"?: string,"pin_required_actions"?: (string)[],"prices_include_tax"?: boolean,"rounding_enabled"?: boolean,"rounding_mode"?: string,"rounding_unit"?: number,"sales_reset_at"?: string | null,"save_bill_enabled"?: boolean,"split_payment_enabled"?: boolean,"stock_limit_enabled"?: boolean,"tax_after_discount"?: boolean,"tax_enabled"?: boolean,"tax_name"?: string,"tax_rate_bp"?: number,"track_server"?: boolean,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -952,6 +952,9 @@ isOneToOne: false
 "pos_shift_settings":
 { Args: { "p": Json,"p_device": string }; Returns: Json
                            },
+"pos_sync":
+{ Args: { "p_device": string }; Returns: Json
+                           },
 "pos_table_setup":
 { Args: { "p": Json,"p_device": string }; Returns: Json
                            },
@@ -994,11 +997,17 @@ isOneToOne: false
 "report_transactions":
 { Args: { "p_from": string,"p_kind"?: string,"p_limit"?: number,"p_locations": (string)[],"p_offset"?: number,"p_search"?: string,"p_to": string }; Returns: Json
                            },
+"reset_location_sales":
+{ Args: { "p_confirm": string,"p_location": string }; Returns: Json
+                           },
 "revoke_device":
 { Args: { "p_device": string }; Returns: undefined
                            },
 "role_preview":
 { Args: { "p_role": string }; Returns: Json
+                           },
+"sales_reset_preview":
+{ Args: { "p_location": string }; Returns: Json
                            },
 "save_employee":
 { Args: { "p": Json }; Returns: string
