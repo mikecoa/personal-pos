@@ -176,4 +176,29 @@ export function pruneOld(days = 90) {
     AND id NOT IN (SELECT order_id FROM refunds)`, cutoff);
   db.runSync("DELETE FROM shifts WHERE dirty = 0 AND status = 'closed' AND opened_at < ?", cutoff);
 }
+/**
+ * The owner reset this location's sales data at `at` (ISO time): forget every bill, refund and
+ * shift from before then, uploaded or not. Later records that still point at a removed shift lose
+ * that link and are uploaded again. The receipt counter restarts after the highest number still on
+ * the tablet (usually 0, so the next receipt is …-000001).
+ */
+export function applySalesReset(at: string, prefix: string) {
+  db.withTransactionSync(() => {
+    const gone = db.getAllSync<{ id: string }>("SELECT id FROM shifts WHERE opened_at < ?", at).map((r) => r.id);
+    db.runSync("DELETE FROM refunds WHERE refunded_at < ?", at);
+    db.runSync("DELETE FROM orders WHERE opened_at < ?", at);
+    db.runSync("DELETE FROM refunds WHERE order_id NOT IN (SELECT id FROM orders)");
+    db.runSync("DELETE FROM shifts WHERE opened_at < ?", at);
+    for (const id of gone) {
+      db.runSync(`UPDATE orders SET shift_id = NULL, doc = json_set(doc, '$.shift_id', NULL), dirty = 1, skips = 0, sync_error = NULL
+        WHERE shift_id = ?`, id);
+      db.runSync(`UPDATE refunds SET shift_id = NULL, doc = json_set(doc, '$.shift_id', NULL), dirty = 1, skips = 0, sync_error = NULL
+        WHERE shift_id = ?`, id);
+    }
+    const nums = db.getAllSync<{ doc: string }>("SELECT doc FROM orders").map((r) => (JSON.parse(r.doc) as OrderDoc).number);
+    const mine = nums.filter((n) => n.startsWith(`${prefix}-`)).map((n) => Number.parseInt(n.slice(prefix.length + 1), 10)).filter(Number.isFinite);
+    kvSet("counter", mine.length ? Math.max(...mine) : 0);
+  });
+}
+
 export function wipe() { db.execSync("DELETE FROM kv; DELETE FROM orders; DELETE FROM shifts; DELETE FROM refunds;"); }

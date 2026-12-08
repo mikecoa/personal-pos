@@ -694,6 +694,7 @@ export const ID: Record<string, string> = {
   "this table": "meja ini",
   "Every bill of this split is cancelled with the same reason.": "Semua bill dari pisahan ini dibatalkan dengan alasan yang sama.",
   "{n} bills moved to {name}": "{n} bill dipindah ke {name}",
+  "Sales data was reset in the backoffice. Older sales and shifts were removed from this tablet.": "Data penjualan direset di backoffice. Penjualan dan shift lama sudah dihapus dari tablet ini.",
   "Guests at table {name}": "Tamu di meja {name}",
   "Guests. Change": "Tamu. Ubah",
   "Write “{name}” on the bill": "Tulis “{name}” di bill",
