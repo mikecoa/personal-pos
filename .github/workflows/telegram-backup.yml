@@ -5,7 +5,9 @@ name: Backup to Telegram
 
 on:
   schedule:
-    - cron: "30 16 * * *"      # every day 23:30 WIB (16:30 UTC); GitHub may start it a few minutes late
+    # every day 03:17 WIB (20:17 UTC). GitHub starts scheduled runs late when it is busy, worst at the
+    # top of the hour and in the daytime; an odd minute in the early morning is the quietest slot.
+    - cron: "17 20 * * *"
   workflow_dispatch: {}        # "Run workflow" button, for a backup right now
 
 permissions:

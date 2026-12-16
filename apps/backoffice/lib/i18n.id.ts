@@ -93,7 +93,7 @@ export const ID: Record<string, string> = {
   "No backup recorded yet": "Belum ada backup tercatat",
   "Last backup: {when} · {size} · sent to Telegram": "Backup terakhir: {when} · {size} · terkirim ke Telegram",
   "Backups are recorded here after the first nightly run.": "Backup akan tercatat di sini setelah jalan malam pertama.",
-  "Every night at 23:30 WIB, everything (menu, sales, shifts, staff and sign-ins) is backed up, encrypted with your backup passphrase and sent to your Telegram bot.": "Setiap malam pukul 23.30 WIB, semua data (menu, penjualan, shift, karyawan dan akun) di-backup, dienkripsi dengan kata sandi backup Anda, lalu dikirim ke bot Telegram Anda.",
+  "Every night at 03:17 WIB, everything (menu, sales, shifts, staff and sign-ins) is backed up, encrypted with your backup passphrase and sent to your Telegram bot.": "Setiap dini hari pukul 03.17 WIB, semua data (menu, penjualan, shift, karyawan dan akun) di-backup, dienkripsi dengan kata sandi backup Anda, lalu dikirim ke bot Telegram Anda.",
   "Back up now (on GitHub)": "Backup sekarang (di GitHub)",
   "Download my data": "Unduh data saya",
   "“Back up now” opens GitHub: press Run workflow there. “Download my data” saves this business's data as one file (not encrypted, keep it safe).": "“Backup sekarang” membuka GitHub: tekan Run workflow di sana. “Unduh data saya” menyimpan data bisnis ini dalam satu file (tidak dienkripsi, simpan baik-baik).",
