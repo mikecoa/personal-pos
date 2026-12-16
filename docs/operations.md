@@ -4,7 +4,7 @@
 
 ### Daily backup to Telegram (automatic)
 
-Every day at **23:30 WIB** a GitHub Action (`.github/workflows/telegram-backup.yml`) backs up the
+Every day at **03:17 WIB** a GitHub Action (`.github/workflows/telegram-backup.yml`) backs up the
 live database (everything: menu, sales, shifts, staff and sign-in accounts), **encrypts it with your
 backup passphrase**, and sends the file `orda-backup-<date>.tgz.enc` to your Telegram bot chat. If it
 ever fails, the bot sends a ⚠️ message instead.

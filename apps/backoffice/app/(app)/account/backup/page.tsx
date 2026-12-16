@@ -33,7 +33,7 @@ export default async function BackupSettings() {
             <p className="mt-0.5 text-sm text-ink-2">
               {lastOk ? t("Last backup: {when} · {size} · sent to Telegram", { when: when(lastOk.ran_at), size: kb(lastOk.size_bytes) }) : t("Backups are recorded here after the first nightly run.")}
             </p>
-            <p className="mt-2 text-sm">{t("Every night at 23:30 WIB, everything (menu, sales, shifts, staff and sign-ins) is backed up, encrypted with your backup passphrase and sent to your Telegram bot.")}</p>
+            <p className="mt-2 text-sm">{t("Every night at 03:17 WIB, everything (menu, sales, shifts, staff and sign-ins) is backed up, encrypted with your backup passphrase and sent to your Telegram bot.")}</p>
           </div>
         </div>
         <div className="mt-5 flex flex-wrap gap-2">

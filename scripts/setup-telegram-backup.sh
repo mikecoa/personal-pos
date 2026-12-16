@@ -54,4 +54,4 @@ printf %s "$PASS"   | gh secret set BACKUP_PASSPHRASE -R "$repo"
 unset TOKEN DBPASS DBURL PASS PASS2
 echo "Saved as GitHub secrets. Starting a first backup now…"
 gh workflow run telegram-backup.yml -R "$repo"
-echo "Done. The backup arrives in Telegram in about a minute, then every day at 23:30."
+echo "Done. The backup arrives in Telegram in about a minute, then every day at 03:17 WIB."
