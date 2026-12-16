@@ -25,7 +25,8 @@ jobs:
     steps:
       - uses: supabase/setup-cli@v1
         with:
-          version: latest
+          # A fixed version: "latest" asks the GitHub API, which sometimes answers "rate limit exceeded".
+          version: 3.6.0
 
       - name: Dump the database
         env:
@@ -53,7 +54,8 @@ jobs:
       - name: Send to Telegram
         run: |
           set -euo pipefail
-          curl -fsS --retry 3 "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendDocument" \
+          # Telegram sometimes drops the connection; retry those errors too, with a pause.
+          curl -fsS --retry 5 --retry-all-errors --retry-delay 15 --max-time 120 "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendDocument" \
             --form-string "chat_id=${TELEGRAM_CHAT_ID}" \
             --form-string "caption=Orda backup ${STAMP} (${SIZE}, encrypted). Restore with scripts/restore-telegram-backup.sh" \
             -F "document=@orda-backup-${STAMP}.tgz.enc" > /dev/null
@@ -71,6 +73,6 @@ jobs:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: |
           psql "$DATABASE_URL" -q -c "insert into public.backup_runs (ok, note) values (false, 'failed: see GitHub Actions')" || true
-          curl -fsS "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+          curl -fsS --retry 5 --retry-all-errors --retry-delay 15 "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
             --form-string "chat_id=${TELEGRAM_CHAT_ID}" \
             --form-string "text=⚠️ Orda backup FAILED. Check GitHub → Actions → Backup to Telegram." > /dev/null || true
