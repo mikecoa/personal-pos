@@ -2,7 +2,8 @@ import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useState, type ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { shiftReportLines, type MethodTotal, type ShiftSummary } from "@pos/core";
-import { shiftItems, shiftSummary, useStore } from "../lib/store";
+import { lineWidth, printLines } from "../lib/printer";
+import { printerSettings, shiftItems, shiftSummary, useStore } from "../lib/store";
 import type { ShiftDoc } from "../lib/types";
 import { Btn, money, Muted, Sheet } from "../ui/kit";
 import { c, r } from "../ui/theme";
@@ -117,13 +118,45 @@ export function ShiftReport({ shift, showExpected = true }: { shift: ShiftDoc; s
         </Sheet>
       )}
       {print && (
-        <Sheet visible onClose={() => setPrint(false)} title={t("Shift report")} width={460}>
-          <ReceiptView lines={shiftReportLines({ location, device: device.name, openedBy: shift.opened_by_name ?? "", openedAt: new Date(shift.opened_at),
-            closedBy: shift.closed_by_name, closedAt: shift.closed_at ? new Date(shift.closed_at) : new Date(), startingCash: shift.starting_cash, actualCash: shift.actual_cash }, s)} />
-          <Muted style={{ fontSize: 12, textAlign: "center" }}>{t("Preview: printing starts once the receipt printer is set up.")}</Muted>
-        </Sheet>
+        <PrintSheet onClose={() => setPrint(false)} lines={(width) => shiftReportLines({ location, device: device.name, openedBy: shift.opened_by_name ?? "", openedAt: new Date(shift.opened_at),
+          closedBy: shift.closed_by_name, closedAt: shift.closed_at ? new Date(shift.closed_at) : null, printedAt: new Date(),
+          startingCash: shift.starting_cash, actualCash: shift.actual_cash, hideExpected: !showExpected }, s, width)} />
       )}
     </View>
+  );
+}
+
+/**
+ * Preview of the report as it will print, with the Print button. Always one copy. The result shows
+ * here above the buttons, because notices only appear on the POS page.
+ */
+function PrintSheet({ lines, onClose }: { lines: (width: number) => string[]; onClose: () => void }) {
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const p = printerSettings();
+  const noPrinter = p.connection === "none";
+  const width = lineWidth(p.paper);
+  const run = async () => {
+    setBusy(true);
+    setMsg(null);
+    try { await printLines(p, lines(width), 1); setMsg({ ok: true, text: t("Shift report printed.") }); }
+    catch (e) { setMsg({ ok: false, text: (e as Error).message }); }
+    setBusy(false);
+  };
+  return (
+    <Sheet visible onClose={onClose} title={t("Shift report")} width={p.paper === 80 ? 520 : 440}
+      footer={
+        <View style={{ flex: 1, gap: 12 }}>
+          {noPrinter ? <Muted>{t("No printer is set up on this tablet.")}</Muted>
+            : msg ? <Text accessibilityLiveRegion="polite" style={{ fontSize: 15, fontWeight: "600", color: msg.ok ? c.accent : c.danger }}>{msg.text}</Text> : null}
+          <View style={{ flexDirection: "row", gap: 10 }}>
+            <Btn kind="secondary" title={t("Close")} onPress={onClose} />
+            <Btn style={{ flex: 1 }} disabled={busy || noPrinter} title={busy ? t("Printing…") : t("Print")} onPress={() => void run()} />
+          </View>
+        </View>
+      }>
+      <ReceiptView lines={lines(width)} />
+    </Sheet>
   );
 }
 

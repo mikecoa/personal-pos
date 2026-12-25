@@ -58,4 +58,19 @@ describe("summarizeShift", () => {
     expect(text).toMatch(/Difference\s+-Rp 3\.000/);
     expect(text).toContain("QRIS");
   });
+  it("marks an open shift as still open, with the time it was printed", () => {
+    const text = shiftReportLines({ location: "Main Café", device: "Front", openedBy: "Ani", openedAt: new Date(2026, 10, 23, 6), printedAt: new Date(2026, 10, 23, 14, 5), startingCash: 500_000 }, s).join("\n");
+    expect(text).toMatch(/Closed\s+Still open/);
+    expect(text).toMatch(/Printed\s+23\/11 14:05/);
+    expect(text).not.toContain("Counted");
+  });
+  it("leaves out takings and expected amounts when they're hidden from the cashier", () => {
+    const text = shiftReportLines({ location: "Main Café", device: "Front", openedBy: "Ani", openedAt: new Date(2026, 10, 23, 6), startingCash: 500_000, hideExpected: true }, s).join("\n");
+    for (const x of ["Takings", "Cash sales", "Expected", "OTHER PAYMENTS", "QRIS"]) expect(text).not.toContain(x);
+    expect(text).toContain("Starting cash");
+  });
+  it("uses the full width of 80 mm paper", () => {
+    const lines = shiftReportLines({ location: "Main Café", device: "Front", openedBy: "Ani", openedAt: new Date(2026, 10, 23, 6), startingCash: 500_000 }, s, 48);
+    expect(Math.max(...lines.map((l) => l.length))).toBe(48);
+  });
 });
