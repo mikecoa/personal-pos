@@ -81,15 +81,22 @@ const m = (n: number) => formatRupiah(rp(n));
 export function shiftReportLines(h: {
   location: string; device: string; openedBy: string; openedAt: Date; closedBy?: string | null; closedAt?: Date | null;
   startingCash: number; actualCash?: number | null;
+  /** When this copy was printed; a shift without closedAt is marked as still open. */
+  printedAt?: Date | null;
+  /** Leave out takings and expected amounts, for staff who may not see them (they count the drawer blind). */
+  hideExpected?: boolean;
 }, s: ShiftSummary, width = 32): string[] {
   const rule = "-".repeat(width);
   const fmt = (d: Date) => `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
   const L = [...center("SHIFT REPORT", width), ...center(h.location, width), rule,
     ...lr("Tablet", h.device, width), ...lr("Opened", `${fmt(h.openedAt)} ${h.openedBy}`, width)];
   if (h.closedAt) L.push(...lr("Closed", `${fmt(h.closedAt)} ${h.closedBy ?? ""}`.trim(), width));
-  L.push(rule, ...lr("Sales", String(s.salesCount), width), ...lr("Items sold", String(s.itemsSold), width),
-    ...lr("Takings", m(s.grossTakings), width), ...lr("Refunds", s.refundTotal ? `-${m(s.refundTotal)}` : m(0), width), rule,
-    "CASH", ...lr("  Starting cash", m(h.startingCash), width), ...lr("  Cash sales", m(s.cashSales), width),
+  else L.push(...lr("Closed", "Still open", width));
+  if (h.printedAt) L.push(...lr("Printed", fmt(h.printedAt), width));
+  L.push(rule, ...lr("Sales", String(s.salesCount), width), ...lr("Items sold", String(s.itemsSold), width));
+  if (!h.hideExpected) L.push(...lr("Takings", m(s.grossTakings), width), ...lr("Refunds", s.refundTotal ? `-${m(s.refundTotal)}` : m(0), width));
+  L.push(rule, "CASH", ...lr("  Starting cash", m(h.startingCash), width));
+  if (!h.hideExpected) L.push(...lr("  Cash sales", m(s.cashSales), width),
     ...lr("  Cash refunds", s.cashRefunds ? `-${m(s.cashRefunds)}` : m(0), width), ...lr("  Cash in", m(s.cashIn), width),
     ...lr("  Cash out", s.cashOut ? `-${m(s.cashOut)}` : m(0), width), ...lr("  Expected", m(s.expectedCash), width));
   if (h.actualCash != null) {
@@ -97,7 +104,7 @@ export function shiftReportLines(h: {
     L.push(...lr("  Counted", m(h.actualCash), width), ...lr("  Difference", (diff > 0 ? "+" : diff < 0 ? "-" : "") + m(Math.abs(diff)), width));
   }
   const other = s.methods.filter((x) => x.kind !== "cash");
-  if (other.length) {
+  if (other.length && !h.hideExpected) {
     L.push(rule, "OTHER PAYMENTS");
     for (const x of other) L.push(...lr(`  ${x.method}`, m(x.expected), width));
   }

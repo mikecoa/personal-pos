@@ -434,7 +434,7 @@ export const ID: Record<string, string> = {
   "Refunded items ({refundedQty})": "Item di-refund ({refundedQty})",
   "Items sold on this tablet in this shift.": "Item terjual di tablet ini selama shift ini.",
   "Shift report": "Laporan shift",
-  "Preview: printing starts once the receipt printer is set up.": "Pratinjau: pencetakan dimulai setelah printer struk disiapkan.",
+  "Shift report printed.": "Laporan shift dicetak.",
   "DIGITAL PAYMENTS (QR)": "PEMBAYARAN DIGITAL (QR)",
   "Digital payment refunds": "Refund pembayaran digital",
   "Expected digital payments": "Perkiraan pembayaran digital",
