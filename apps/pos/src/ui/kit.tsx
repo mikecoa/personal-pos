@@ -58,11 +58,16 @@ export function PageTop({ title, subtitle, right }: { title: string; subtitle?: 
 }
 
 /** Centered modal card; `side` docks it to the right edge for longer flows. */
-export function Sheet({ visible, onClose, title, children, footer, width = 560, side }: {
-  visible: boolean; onClose: () => void; title: string; children: ReactNode; footer?: ReactNode; width?: number; side?: boolean;
+/**
+ * Pop-up. Its content scrolls as one, unless `fixed`: for content with its own scrolling lists. On
+ * Android a list inside another vertical scroll area can't be scrolled, so give those flexShrink instead.
+ */
+export function Sheet({ visible, onClose, title, children, footer, width = 560, side, fixed }: {
+  visible: boolean; onClose: () => void; title: string; children: ReactNode; footer?: ReactNode; width?: number; side?: boolean; fixed?: boolean;
 }) {
   const { w, compact } = useLayout();
   const sheetW = Math.min(width, w - (compact ? 16 : 48));    // never wider than the screen
+  const body = { padding: compact ? 14 : 20, gap: compact ? 14 : 18 };
   return (
     <Modal visible={visible} transparent animationType="none" statusBarTranslucent hardwareAccelerated onRequestClose={onClose} supportedOrientations={["landscape", "portrait"]}>
       {/* The pop-up moves up when the on-screen keyboard opens, so the field being typed in stays visible. */}
@@ -74,7 +79,8 @@ export function Sheet({ visible, onClose, title, children, footer, width = 560, 
             <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Close" hitSlop={8}
               style={({ pressed }) => [s.close, pressed && { backgroundColor: c.surface2 }]}><Text style={{ fontSize: 19, color: c.ink2 }}>✕</Text></Pressable>
           </View>
-          <ScrollView contentContainerStyle={{ padding: compact ? 14 : 20, gap: compact ? 14 : 18 }} keyboardShouldPersistTaps="handled">{children}</ScrollView>
+          {fixed ? <View style={[body, { flexShrink: 1 }]}>{children}</View>
+            : <ScrollView contentContainerStyle={body} keyboardShouldPersistTaps="handled">{children}</ScrollView>}
           {!!(footer) && <View style={s.sheetFoot}>{footer}</View>}
         </FadeIn>
       </KeyboardAvoidingView>
