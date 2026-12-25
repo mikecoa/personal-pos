@@ -277,7 +277,7 @@ export function SplitBillSheet({ onClose }: { onClose: () => void }) {
   };
   if (result) return <SplitPrintSheet bills={splitParts(result[0]!)} onClose={onClose} />;
   return (
-    <Sheet visible onClose={onClose} title={editing ? t("Edit split bills") : t("Split bill")} width={1100}
+    <Sheet visible onClose={onClose} title={editing ? t("Edit split bills") : t("Split bill")} width={1100} fixed
       footer={<><Btn kind="secondary" title={t("Cancel")} onPress={onClose} />
         <Btn style={{ flex: 1 }} title={editing ? t("Save changes") : t("Split into {n} bills", { n: Math.max(2, filled) })} disabled={!ok} onPress={save} /></>}>
       <Muted style={{ fontSize: 12, marginBottom: 10 }}>{t("Tap a bill to choose it, then tap items to move them there. Tap an item in the chosen bill to send it back.")}{editing ? ` ${t("A bill left empty is removed.")}` : ""}</Muted>
@@ -291,7 +291,7 @@ export function SplitBillSheet({ onClose }: { onClose: () => void }) {
           </Text>
         </Pressable>
       )}
-      <ScrollView horizontal contentContainerStyle={{ gap: 10, paddingBottom: 4 }}>
+      <ScrollView horizontal style={{ flexGrow: 0, flexShrink: 1 }} contentContainerStyle={{ gap: 10, paddingBottom: 4 }}>
         {Array.from({ length: bills }, (_, b) => {
           const on = b === target;
           const removed = editing && !!parts[b] && count(b) === 0;
@@ -304,7 +304,7 @@ export function SplitBillSheet({ onClose }: { onClose: () => void }) {
                 </Text>
                 {on && <Text style={{ color: c.accent, fontSize: 11, fontWeight: "700" }}>{t("Items go here")}</Text>}
               </Pressable>
-              <ScrollView style={{ maxHeight: 340 }} contentContainerStyle={{ gap: 6 }}>
+              <ScrollView style={{ flexGrow: 0, flexShrink: 1 }} contentContainerStyle={{ gap: 6 }}>
                 {entries.filter((e) => (alloc[e.line.id]![b] ?? 0) > 0).map(({ line: l, origin }) => (
                   <Pressable key={l.id} onPress={() => move(l.id, origin, b)} accessibilityRole="button"
                     accessibilityLabel={on ? t("Send one {name} back", { name: lineLabel(l) }) : t("Move one {name}", { name: lineLabel(l) })}
@@ -358,12 +358,12 @@ export function SplitPrintSheet({ bills, onClose, focusId }: { bills: OrderDoc[]
     setBusy(false);
   };
   return (
-    <Sheet visible onClose={onClose} title={t("Print split bills")} width={980}
+    <Sheet visible onClose={onClose} title={t("Print split bills")} width={980} fixed
       footer={<><Btn kind="secondary" title={t("Done")} onPress={onClose} />
         <Btn style={{ flex: 1 }} disabled={busy || noPrinter || !canPrint || picked.size === 0}
           title={busy ? t("Printing…") : picked.size === bills.length ? t("Print all {n} bills", { n: bills.length }) : t("Print {n} selected", { n: picked.size })}
           onPress={() => void printPicked()} /></>}>
-      <View style={{ flexDirection: "row", gap: 16 }}>
+      <View style={{ flexDirection: "row", gap: 16, flexShrink: 1 }}>
         <View style={{ width: 340, gap: 8 }}>
           <View style={st.totalBox}>
             <Text style={{ color: c.ink2, fontSize: 12 }}>{t("Whole table · {n} bills", { n: bills.length })}</Text>
@@ -376,7 +376,7 @@ export function SplitPrintSheet({ bills, onClose, focusId }: { bills: OrderDoc[]
               <Text style={{ color: c.accent, fontWeight: "700", fontSize: 12 }}>{picked.size === bills.length ? t("None") : t("All")}</Text>
             </Pressable>
           </View>
-          <ScrollView style={{ maxHeight: 420 }} contentContainerStyle={{ gap: 6 }}>
+          <ScrollView style={{ flexGrow: 0, flexShrink: 1 }} contentContainerStyle={{ gap: 6 }}>
             {bills.map((b) => {
               const on = picked.has(b.id), seen = focus === b.id, done = printed.has(b.id);
               return (
@@ -396,7 +396,7 @@ export function SplitPrintSheet({ bills, onClose, focusId }: { bills: OrderDoc[]
             })}
           </ScrollView>
         </View>
-        <ScrollView style={{ flex: 1, maxHeight: 520 }} contentContainerStyle={{ paddingVertical: 4 }}>
+        <ScrollView style={{ flexGrow: 1, flexShrink: 1, flexBasis: 0 }} contentContainerStyle={{ paddingVertical: 4 }}>
           <ReceiptView lines={toReceipt(shown, catalog, undefined, lineWidth(p.paper))} />
         </ScrollView>
       </View>
